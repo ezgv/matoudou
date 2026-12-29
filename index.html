@@ -116,7 +116,16 @@ header.top {
 .chip[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .chip[aria-current="true"] .n { color: var(--accent-ink); opacity: 0.85; }
 .subs { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 0 10px; }
-.subs .chip { min-height: 30px; font-size: 12px; }
+.subs .chip {
+  min-height: 30px; font-size: 12px; font-style: italic;
+  background: #e4efed; border-color: #a9cbc6; color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--surface));
+}
+.subs .chip[aria-current="true"] {
+  background: #9fcbc5; border-color: var(--accent); color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 40%, var(--surface));
+}
 
 .panel {
   background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
