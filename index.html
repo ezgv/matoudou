@@ -106,7 +106,9 @@ header.top {
 .tabrow { display: flex; gap: 6px; }
 .tabrow.scroll { overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
 .tabrow.scroll::-webkit-scrollbar { display: none; }
-.tabrow:not(.scroll) .chip { flex: 1 1 0; justify-content: center; padding: 0 8px; }
+.tabrow { gap: 3px; overflow-x: auto; scrollbar-width: none; }
+.tabrow .chip { flex: 1 1 auto; min-width: 0; justify-content: center; padding: 0 3px; gap: 3px; font-size: 11.5px; min-height: 32px; }
+.tabrow:first-child .chip { flex: 1 1 0; padding: 0 8px; font-size: 13px; }
 .chip {
   flex: 0 0 auto; min-height: 34px; padding: 0 11px; border-radius: 999px;
   border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 13px;
@@ -273,14 +275,14 @@ textarea.export { width: 100%; min-height: 220px; border-radius: 10px; border: 1
   var CATS = [
     { id: 'admin-perso', name: 'Admin perso' },
     { id: 'admin-pro', name: 'Admin pro' },
-    { id: 'rdv', name: 'RDV à prendre' },
-    { id: 'appels', name: 'Appels et SMS' },
-    { id: 'paiements', name: 'Paiements' },
-    { id: 'memo', name: 'Mémo', note: true },
-    { id: 'loisirs', name: 'Loisirs' },
     { id: 'courses', name: 'Courses', subs: ['Alimentaire', 'Achats à prévoir'] },
+    { id: 'loisirs', name: 'Loisirs' },
+    { id: 'rdv', name: 'RDV à prendre' },
+    { id: 'memo', name: 'Mémo', note: true },
     { id: 'appart', name: 'Maison', subs: ['Entretien et gestion', 'Travaux et déco'] },
-    { id: 'proches', name: 'Proches', who: true }
+    { id: 'paiements', name: 'Paiements' },
+    { id: 'proches', name: 'Proches', who: true },
+    { id: 'appels', name: 'SMS et appels' }
   ];
   var CAT = {};
   CATS.forEach(function (c) { CAT[c.id] = c; });
@@ -481,19 +483,15 @@ textarea.export { width: 100%; min-height: 220px; border-radius: 10px; border: 1
     var items = [{ id: 'today', name: "Aujourd'hui", n: c.today }, { id: 'late', name: 'En retard', n: c.late }, { id: 'all', name: 'Toutes', n: c.all }]
       .concat(CATS.map(function (k) { return { id: k.id, name: k.name, n: c[k.id] }; }));
     var nav = $('tabs');
-    var oldRow = nav.querySelector('.scroll');
-    var sl = oldRow ? oldRow.scrollLeft : 0;
     nav.textContent = '';
-    var r1 = h('div', { class: 'tabrow' });
-    var r2 = h('div', { class: 'tabrow scroll' });
+    var rows = [h('div', { class: 'tabrow' }), h('div', { class: 'tabrow' }), h('div', { class: 'tabrow' })];
     items.forEach(function (it, i) {
-      (i < 3 ? r1 : r2).append(h('button', {
+      rows[i < 3 ? 0 : i < 8 ? 1 : 2].append(h('button', {
         class: 'chip', type: 'button', 'aria-current': (view === it.id && !query) ? 'true' : 'false',
         onclick: function () { setView(it.id); }
       }, it.name, h('span', { class: 'n', text: String(it.n) })));
     });
-    nav.append(r1, r2);
-    r2.scrollLeft = sl;
+    nav.append(rows[0], rows[1], rows[2]);
   }
   function setView(v) {
     view = v;
@@ -637,7 +635,7 @@ textarea.export { width: 100%; min-height: 220px; border-radius: 10px; border: 1
       box.append(h('p', { class: 'empty', text: msg }));
       return;
     }
-    if (c.note) { list.sort(function (a, b) { return b.created - a.created; }).forEach(function (t) { box.append(row(t, false)); }); return; }
+    if (c.note) { list.sort(function (a, b) { return a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' }); }).forEach(function (t) { box.append(row(t, false)); }); return; }
     if (view === 'courses' && subFilter === FOOD) { list.sort(function (a, b) { return a.title.localeCompare(b.title, 'fr'); }).forEach(function (t) { box.append(row(t, false)); }); return; }
     box.append(byPrio(list.filter(function (t) { return !isFood(t); }), false));
     var foods = list.filter(isFood);
